@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcrypt")
+const bcrypt = require("bcrypt");
+const { select } = require("../config/cache");
 
 const userSchema = mongoose.Schema({
     username : {
@@ -15,6 +16,7 @@ const userSchema = mongoose.Schema({
     password : {
         type : String,
         required : [true , "password is required"],
+        select : false,
     }
 })
 

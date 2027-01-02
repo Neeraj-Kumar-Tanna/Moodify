@@ -1,7 +1,14 @@
 const jwt = require("jsonwebtoken");
 const userModel = require("../model/userModel");
 const bcrypt = require("bcrypt");
+const redis = require("../config/cache");
 
+
+
+/* 
+    to register user
+    /api/auth/register
+*/
 const registerCtrl = async (req , res)=>{
     const {username , email , password} = req.body;
 
@@ -37,6 +44,11 @@ const registerCtrl = async (req , res)=>{
     })
 }
 
+
+/* 
+    to login user
+    /api/auth/login
+*/
 const loginCtrl = async (req ,res)=>{
     const {username , email, password} = req.body;
 
@@ -57,7 +69,7 @@ const loginCtrl = async (req ,res)=>{
             {username},
             {email}
         ]
-    });
+    }).select("+password");
 
     if(!doesUserExist){
         return res.status(400).json({
@@ -94,7 +106,48 @@ const loginCtrl = async (req ,res)=>{
     })
 }
 
+
+/* 
+    logout the user
+    /api/auth/logout
+*/
+const logoutCtrl = async (req , res)=>{
+    const token = req.cookies.token;
+
+    if(!token){
+        return res.status(404).json({
+            message : "token not available"
+        })
+    }
+
+    redis.set(token , Date.now().toString() , "EX" , 60*60);
+
+    res.clearCookie("token");
+
+    res.status(200).json({
+        message : "user logout successful"
+    });
+}
+
+/* 
+    get-me (get user data);
+*/
+const getmeCtrl = async (req , res)=>{
+    const username = req.user.username;
+
+    const user = await userModel.findOne({
+        "username" : username,
+    });
+
+    res.status(400).json({
+        message : "hellooo",
+        user,
+    })
+}
+
 module.exports = {
     registerCtrl,
-    loginCtrl
+    loginCtrl,
+    logoutCtrl,
+    getmeCtrl
 }
